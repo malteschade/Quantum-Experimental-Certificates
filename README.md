@@ -26,8 +26,8 @@ This repository provides the numerical implementation for our paper [Experimenta
 Dependencies are declared in [pyproject.toml](pyproject.toml) (Python 3.12 or newer). We recommend installing the package in a dedicated virtual environment:
 
 ```bash
-git clone https://github.com/malteschade/experimental_certificates.git
-cd experimental_certificates
+git clone https://github.com/malteschade/Quantum-Experimental-Certificates.git
+cd Quantum-Experimental-Certificates
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
