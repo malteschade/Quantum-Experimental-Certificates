@@ -1,10 +1,21 @@
 # Oscillator Model Verification
 
-Code for the numerical experiments in *Experimentally Certifiable Quantum Advantage for Oscillator Model Verification* (Section VI B 3 and Appendix G 3, [arXiv:2612.13595](https://arxiv.org/abs/2612.13595)).
+> Numerical experiments for *Experimentally Certifiable Quantum Advantage for Oscillator Model Verification*.
+
+[![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://docs.python.org/3.12/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.13595-blue)](https://arxiv.org/abs/2612.13595)
+[![DOI](https://img.shields.io/badge/DOI-10.48550/arXiv.2612.13595-blue)](https://doi.org/10.48550/arXiv.2612.13595)
+
+<p align="center">
+  <img src="figures/wave_evolution.png" width="1000" alt="Wave evolution snapshots and receiver pressure traces for seed 0">
+</p>
+
+> **Figure 1** (Fig. 6 in the manuscript): Wavefield evolution for model seed 0 ($`\ell = 7`$, $`512 \times 512`$) excited by the normalized exterior velocity-shell source $`\mathbf{b}_0`$, focusing simultaneously onto the four interior pressure receivers at $`t_{\mathrm{focus}} = 0.85`$.
 
 ## Overview
 
-This package reproduces the two-dimensional heterogeneous acoustic wave-scattering benchmark on the periodic domain $`[-1, 1)^2`$, implemented in `src/wave_certificates/`:
+This repository provides the numerical implementation for our paper [Experimentally Certifiable Quantum Advantage for Oscillator Model Verification (12/2026)](https://arxiv.org/abs/2612.13595) (Section VI B 3 and Appendix G 3). It reproduces the two-dimensional heterogeneous acoustic wave-scattering benchmark on the periodic domain $`[-1, 1)^2`$:
 
 - **Wave propagation and Gram reduction (`waves.py`):** Evolves the first-order acoustic equations using a periodic staggered Fourier pseudospectral gradient and Chebyshev matrix-exponential integration (tolerance $`2 \times 10^{-13}`$). Because the verification quantities depend on the restricted transfer operator $`\bar{\mathbf{G}}`$ only through its output-space action and Gram matrix, the code runs four adjoint propagations from unit pressure impulses at the receivers, projects onto the exterior velocity shell $`\mathbf{P}_{\mathbf{b}}`$, and forms a square factor $`\mathbf{G}_{\mathrm{iso}}`$ satisfying $`\mathbf{G}_{\mathrm{iso}}\mathbf{G}_{\mathrm{iso}}^\top = \bar{\mathbf{G}}\bar{\mathbf{G}}^\top`$.
 - **Source synthesis and weighting (`acquisition.py`):** Builds each generating model's unit-norm reference source $`\mathbf{b}_0`$ by time reversal from identical simultaneous Gaussian energy-weighted pressure pulses $`\mathbf{e}_*`$ centered at $`t_{\mathrm{focus}} = 0.85`$. The peak-normalized analytic Hilbert envelope $`\bar{\mathbf{x}}_T`$ of the measured response $`\mathbf{x}_0`$ defines the weighted operator $`\tilde{\mathbf{G}} = \mathbf{R}_{\mathbf{x}}\bar{\mathbf{G}}\mathbf{R}_{\mathbf{b}}`$ with normalization $`\alpha_{\tilde{\mathbf{G}}} = \lVert\bar{\mathbf{x}}_T\rVert_2`$.
@@ -12,7 +23,7 @@ This package reproduces the two-dimensional heterogeneous acoustic wave-scatteri
 
 ## Installation
 
-Requires Python 3.12 or newer. The included figures were generated with Python 3.12, NumPy 2.4.3, SciPy 1.17.1, and Matplotlib 3.10.8 (see [pyproject.toml](pyproject.toml)).
+Dependencies are declared in [pyproject.toml](pyproject.toml) (Python 3.12 or newer). We recommend installing the package in a dedicated virtual environment:
 
 ```bash
 git clone https://github.com/malteschade/experimental_certificates.git
@@ -21,6 +32,9 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 ```
+
+> [!NOTE]
+> The included figures were generated with Python 3.12, NumPy 2.4.3, SciPy 1.17.1, and Matplotlib 3.10.8.
 
 ## Usage
 
@@ -37,9 +51,16 @@ python -m wave_certificates evolution
 python -m wave_certificates seeds --workers 4 --output out/
 ```
 
-Running `all` reuses the 10 finest-grid ($`512 \times 512`$, $`\ell = 7`$) reference operators, envelopes, and certificates across `certificates`, `projectors`, `seeds`, and `traces`. Single-seed plots (`material`, `source`, `evolution`) finish in seconds; during the $`512 \times 512`$ ensemble runs, each worker holds roughly 1.6 GB of shell-projected arrays, so choose `--workers` accordingly.
+> [!NOTE]
+> Running `all` reuses the 10 finest-grid ($`512 \times 512`$, $`\ell = 7`$) reference operators, envelopes, and certificates across `certificates`, `projectors`, `seeds`, and `traces`. Single-seed plots (`material`, `source`, `evolution`) finish in seconds; during the $`512 \times 512`$ ensemble runs, each worker holds roughly 1.6 GB of shell-projected arrays, so adjust `--workers` to available memory.
 
 ## Figures
+
+<p align="center">
+  <img src="figures/certification_scaling.png" width="1000" alt="Spectral-resolution ratios and acquisition counts under grid and material refinement">
+</p>
+
+> **Figure 2** (Fig. 7 in the manuscript): Spectral-resolution ratio $`\lVert\bar{\mathbf{x}}_T\rVert_2 / \widehat{\lambda}`$ and total forward and adjoint acquisition counts under spatial refinement ($`\ell = 7`$) and material refinement ($`512 \times 512`$) across 10 seeds (mean $`\pm`$ 1 SD).
 
 ### Manuscript figures
 
@@ -88,7 +109,7 @@ All constants are defined in [study.py](src/wave_certificates/study.py), and the
 - `src/wave_certificates/spectral.py` — Gram-matrix eigendecomposition and truncated output-space projectors
 - `src/wave_certificates/experiment.py` — multiprocessing driver for the certificate, projector, and cross-seed sweeps
 - `src/wave_certificates/figures.py`, `*_figure.py` — figure generation scripts and CLI dispatch (`__main__.py`)
-- `figures/` — pre-rendered manuscript and supplementary PDFs
+- `figures/` — pre-rendered manuscript and supplementary PDFs, plus PNG previews used in this README
 
 ## Notes on arithmetic
 
